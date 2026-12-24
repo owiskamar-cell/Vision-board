@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Vision Board 2027</title>
+<meta name="claude:search" content="لوحة أحلام وبلانر سنوي للبنات على شكل دفتر. تضيفين صور أهدافك، وتكتبين مهام اليوم وتقدمك بالأسبوع والشهر والسنة. Vision board and goal planner.">
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Amiri:wght@400;700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--cover:#4A1F36;--page:#FAF6F0;--ink:#2E1A26;--plum:#5E2A44;--gold:#A8874F;--soft:#F1E4DA;--line:#D8C3A0;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--cover:#1d0c15;--page:#2b1a24;--ink:#f3e7ee;--plum:#e3b4ca;--soft:#3d2533;--line:#6b543a;--on:#2b1a24;color-scheme:dark}}
+:root[data-theme=dark]{--cover:#1d0c15;--page:#2b1a24;--ink:#f3e7ee;--plum:#e3b4ca;--soft:#3d2533;--line:#6b543a;--on:#2b1a24;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cover);color:var(--ink);font-family:Tajawal,sans-serif;padding:12px}
+main{max-width:1100px;margin:auto;background:var(--page);border-radius:14px;padding:18px;box-shadow:0 10px 30px #0006}
+h1{font:400 40px 'Pinyon Script',cursive;color:var(--plum);text-align:center;margin:0}
+h2{font:700 20px Amiri,serif;color:var(--plum);border-bottom:1px solid var(--line);margin:18px 0 8px}
+button,input,textarea{font:inherit;color:var(--ink)}
+button{min-height:44px;cursor:pointer;border:1px solid var(--line);background:transparent;border-radius:6px;padding:0 12px}
+.main{background:var(--plum);color:var(--on)}
+input,textarea{width:100%;min-height:44px;background:transparent;border:0;border-bottom:1px solid var(--line)}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));grid-auto-rows:110px;grid-auto-flow:dense;gap:12px;margin:14px 0}
+.card{grid-row:span 2;position:relative;border:1px solid var(--gold);background:var(--soft);padding:5px;transform:rotate(-2deg)}
+.card:nth-child(3n+2){grid-row:span 3;transform:rotate(2deg);border-radius:90px 90px 4px 4px}
+.card:nth-child(4n+3){transform:rotate(1deg)}
+.card img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.card button{position:absolute;bottom:10px;right:10px;left:10px;background:var(--page)}
+.word{display:flex;align-items:center;justify-content:center;font:700 26px Amiri,serif;color:var(--plum);transform:rotate(-5deg)}
+.spread{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:36px}
+.row{display:flex;gap:8px;align-items:center}
+.task{border-bottom:1px solid var(--line);padding:6px 0}
+.task .t{flex:1;border:0;text-align:right}
+.pic{width:54px;height:58px;flex:none;border:1px solid var(--gold);border-radius:27px 27px 4px 4px;background:var(--soft);display:grid;place-items:center}
+.cells{display:grid;gap:6px;margin-top:8px}
+.on{background:var(--soft);border-color:var(--gold)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const KEY='visionboard2027';
+let data={goals:[]},open=null,tab=0,warn='';
+try{data=JSON.parse(localStorage.getItem(KEY))||data}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data));warn=''}catch(e){warn='ما قدرت أحفظ. يمكن المساحة امتلت، جربي صور أقل.'}}
+const app=document.getElementById('app');
+function el(tag,props,...kids){const n=document.createElement(tag);Object.assign(n,props||{});n.append(...kids.filter(Boolean));return n}
+const btn=(text,fn,cls)=>el('button',{type:'button',textContent:text,className:cls||'',onclick:()=>{fn();save();render()}});
+const field=(obj,key,hint,area)=>el(area?'textarea':'input',{value:obj[key]||'',placeholder:hint,ariaLabel:hint,oninput:e=>{obj[key]=e.target.value;save()}});
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const icons={quran:'M24 14C18 9 10 9 5 11V34C10 32 18 32 24 37C30 32 38 32 43 34V11C38 9 30 9 24 14ZM24 14V37',run:'M29 4a5 5 0 1 0 .1 0M26 16L20 27L29 33L26 43M20 27L12 39H6M25 19L34 24L40 20M25 19L15 18L11 24',book:'M10 8H36V40H10ZM16 8V40M22 17H30M22 23H30',work:'M10 12H38V32H10ZM4 38H44L40 32H8Z',money:'M24 7a17 17 0 1 0 .1 0M30 18C24 13 17 17 19 21S30 25 30 29S23 35 17 31',star:'M24 6L29 18L42 19L32 28L35 41L24 34L13 41L16 28L6 19L19 18Z'};
+function pic(text){
+  const rules=[['quran',/قرآن|سورة|أذكار|ورد/],['run',/رياضة|مشي|ركض|تمرين/],['book',/درس|دراسة|محاضرة|قراءة|كتاب|لغة/],['work',/شغل|عمل|مشروع|تصميم|CV/i],['money',/مال|مصاري|ادخار|توفير/]];
+  const k=(rules.find(r=>r[1].test(text))||['star'])[0];
+  const box=el('div',{className:'pic'});
+  box.innerHTML='<svg width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="var(--plum)" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[k]+'"/></svg>';
+  return box;
+}
+function shrink(file,done){
+  const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{const s=Math.min(1,600/Math.max(img.width,img.height)),c=el('canvas',{width:img.width*s,height:img.height*s});c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);done(c.toDataURL('image/jpeg',.75))};
+  img.onerror=()=>{warn='ما قدرت أقرأ هالصورة.';render()};
+  img.src=url;
+}
+function picker(label,done){
+  const input=el('input',{type:'file',accept:'image/*',hidden:true,onchange:e=>{const f=e.target.files[0];if(f)shrink(f,src=>{done(src);save();render()})}});
+  return el('span',{},el('button',{type:'button',textContent:label,onclick:()=>input.click()}),input);
+}
+function home(){
+  const name={v:''};
+  const board=el('div',{className:'board'});
+  data.goals.forEach((g,i)=>{
+    board.append(el('div',{className:'card'},g.img&&el('img',{src:g.img,alt:g.name}),btn(g.name,()=>open=i)));
+    if(i===1)board.append(el('div',{className:'word',textContent:'سعيي'}));
+    if(i===3)board.append(el('div',{className:'word',textContent:'بإذن الله'}));
+  });
+  app.append(el('h1',{dir:'ltr',textContent:'My Vision Board 2027'}),board,
+    !data.goals.length&&el('p',{textContent:'لوحتك لسا فاضية. اكتبي أول هدف وضيفيه.'}),
+    el('div',{className:'row'},field(name,'v','اسم هدف جديد'),btn('+ أضيفي',()=>{if(name.v.trim())data.goals.push({name:name.v.trim(),tasks:[],done:{},ticks:{},notes:{},heads:{}})},'main')),
+    el('p',{textContent:'صورك وأهدافك محفوظة على هالجهاز وهالمتصفح بس.'}));
+}
+function goal(g){
+  const day=today(),draft={v:''};
+  const done=g.done[day]||(g.done[day]={});
+  const week=new Date();week.setDate(week.getDate()-(week.getDay()+1)%7);
+  const weekId=week.toDateString(),now=new Date();
+  const sets=[
+    ['الأسبوع',['سبت','أحد','اتنين','تلاتا','أربعا','خميس','جمعة'],'w'+weekId],
+    ['الشهر',['الأسبوع 1','الأسبوع 2','الأسبوع 3','الأسبوع 4','الأسبوع 5'],'m'+now.getFullYear()+'-'+now.getMonth()],
+    ['السنة',['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'],'y'+now.getFullYear()]];
+  const [,items,id]=sets[tab];
+  const cells=el('div',{className:'cells'});
+  cells.style.gridTemplateColumns='repeat('+[4,3,3][tab]+',1fr)';
+  items.forEach((label,i)=>{const k=id+'-'+i;cells.append(btn(label+(g.ticks[k]?' ✓':''),()=>g.ticks[k]=!g.ticks[k],g.ticks[k]?'on':''))});
+  const right=el('section',{},
+    field(g,'why','ليش هالهدف مهم إلك؟'),
+    el('h2',{textContent:'مشواري'}),
+    el('div',{className:'row'},...sets.map((s,i)=>btn(s[0],()=>tab=i,tab===i?'main':''))),
+    field(g.heads,id,'هدفي لهالفترة'),cells);
+  if([0,1,2,3,4,5,6].every(i=>g.ticks['w'+weekId+'-'+i]))right.append(el('h2',{textContent:'أسبوعك اكتمل، اكتبي مكافأتك'}),field(g.heads,'gift'+weekId,'مكافأتي'));
+  const left=el('section',{},el('h2',{textContent:'فعل اليوم'}));
+  g.tasks.forEach((t,i)=>left.append(el('div',{className:'row task'},pic(t),
+    btn((done[t]?'✓ ':'○ ')+t,()=>{done[t]=!done[t];g.ticks['w'+weekId+'-'+(new Date().getDay()+1)%7]=g.tasks.every(x=>done[x])},'t'),
+    btn('×',()=>g.tasks.splice(i,1)))));
+  left.append(el('div',{className:'row'},field(draft,'v','مهمة جديدة'),btn('+',()=>{const v=draft.v.trim();if(v&&!g.tasks.includes(v))g.tasks.push(v)},'main')),
+    el('h2',{textContent:'ملاحظات اليوم'}),field(g.notes,day,'شو صار معك اليوم؟',true));
+  const title=field(g,'name','اسم الهدف');
+  title.style.cssText='font:700 28px Amiri,serif;text-align:center;color:var(--plum)';
+  app.append(el('div',{className:'row'},btn('→ لوحتي',()=>open=null),title),
+    el('div',{className:'row'},picker(g.img?'غيّري صورة الهدف':'ضيفي صورة للهدف',src=>g.img=src),
+      btn('حذف الهدف',()=>{g.sure=!g.sure}),g.sure&&btn('أكيد، احذفيه',()=>{data.goals.splice(open,1);open=null},'main')),
+    el('div',{className:'spread'},right,left));
+}
+function render(){
+  app.replaceChildren();
+  if(warn)app.append(el('p',{role:'alert',textContent:warn}));
+  open===null?home():goal(data.goals[open]);
+}
+render();
+</script>
+</body>
+</html>
